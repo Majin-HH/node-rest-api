@@ -1,36 +1,55 @@
-// Import the Express module
+
 const express = require('express');
 const app = express();
-const port = 3000;
+const PORT = 3000;
 
 app.use(express.json());
 
-// Define a route for GET requests
+let users = [
+    { id: 1, name: "Alice", email: "alice@email.com" },
+    { id: 2, name: "Bob", email: "bob@email.com" }
+];
+
 app.get('/users', (req, res) => {
-    res.json({ message: 'Returning list of users' });
+    res.json(users);
 });
 
-// Define a route for POST requests
 app.post('/users', (req, res) => {
-    const newUser = req.body;
-    res.json({ message: 'User created', user: newUser });
+    const { name, email } = req.body;
+    if (!name || !email) {
+        return res.status(400).json({ error: "Name and email required" });
+    }
+    const newUser = {
+        id: users.length + 1,
+        name: name,
+        email: email
+    };
+    users.push(newUser);
+    res.status(201).json(newUser);
 });
 
-// Define a route for PUT requests
 app.put('/users/:id', (req, res) => {
-    const userId = req.params.id;
-    const updatedUser = req.body;
-    res.json({ message: `User with ID ${userId} updated`, updatedUser });
+    const id = parseInt(req.params.id);
+    const { name, email } = req.body;
+    const user = users.find(u => u.id === id);
+    if (!user) {
+        return res.status(404).json({ error: "User not found" });
+    }
+    if (name) user.name = name;
+    if (email) user.email = email;
+    res.json(user);
 });
 
-// Define a route for DELETE requests
 app.delete('/users/:id', (req, res) => {
-    const userId = req.params.id;
-    res.json({ message: `User with ID ${userId} deleted` });
+    const id = parseInt(req.params.id);
+    const index = users.findIndex(u => u.id === id);
+    if (index === -1) {
+        return res.status(404).json({ error: "User not found" });
+    }
+    users.splice(index, 1);
+    res.json({ message: "User deleted successfully" });
 });
 
-// Start the server
-app.listen(port, () => {
-    console.log(`Server is running on http://localhost:${port}`);
+app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
 });
-
